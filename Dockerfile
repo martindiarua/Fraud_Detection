@@ -7,7 +7,7 @@
 # Or keep the models outside the image:
 #   docker run -p 8000:8000 -v "$(pwd)/models:/app/models:ro" fraud-api
 
-FROM python:3.12-slim
+FROM python:3.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
