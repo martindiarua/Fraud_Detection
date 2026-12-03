@@ -12,3 +12,5 @@ data/raw/*
 # Trained models are build artifacts: regenerate with `python main.py train`
 models/*
 !models/.gitkeep
+!models/fraud_detection_random_forest.joblib
+!models/thresholds.json

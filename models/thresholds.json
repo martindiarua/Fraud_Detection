@@ -1,0 +1,40 @@
+{
+  "best_model": "Random Forest",
+  "imbalance_strategy": "class_weight",
+  "split_strategy": "stratified",
+  "models": {
+    "Logistic Regression": {
+      "threshold": 0.9855558663307912,
+      "strategy": "f1",
+      "val_average_precision": 0.9993214541722462,
+      "cv_score": 0.9974504394891488,
+      "best_params": {
+        "model__C": 10
+      }
+    },
+    "Random Forest": {
+      "threshold": 0.9431951577533959,
+      "strategy": "f1",
+      "val_average_precision": 1.0,
+      "cv_score": 0.998542713584689,
+      "best_params": {
+        "model__n_estimators": 150,
+        "model__min_samples_leaf": 3,
+        "model__max_depth": 12
+      }
+    },
+    "LightGBM": {
+      "threshold": 0.9999974628897851,
+      "strategy": "f1",
+      "val_average_precision": 0.9998778618771634,
+      "cv_score": 0.9980108086909327,
+      "best_params": {
+        "model__subsample": 0.8,
+        "model__num_leaves": 31,
+        "model__n_estimators": 200,
+        "model__learning_rate": 0.1,
+        "model__colsample_bytree": 1.0
+      }
+    }
+  }
+}
