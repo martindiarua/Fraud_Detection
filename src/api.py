@@ -15,12 +15,11 @@ from src.predict import REQUIRED_COLUMNS, load_artifacts
 
 from fastapi.responses import RedirectResponse
 
+app = FastAPI(title="Bank Transaction Fraud Detection", version="1.0.0")
+
 @app.get("/", include_in_schema=False)
 def root():
     return RedirectResponse(url="/docs")
-
-app = FastAPI(title="Bank Transaction Fraud Detection", version="1.0.0")
-
 
 class Transaction(BaseModel):
     step: int = Field(ge=0, description="Hour of the simulation (1-743 in PaySim)")
