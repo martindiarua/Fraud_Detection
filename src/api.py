@@ -13,6 +13,12 @@ from pydantic import BaseModel, Field
 
 from src.predict import REQUIRED_COLUMNS, load_artifacts
 
+from fastapi.responses import RedirectResponse
+
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse(url="/docs")
+
 app = FastAPI(title="Bank Transaction Fraud Detection", version="1.0.0")
 
 
