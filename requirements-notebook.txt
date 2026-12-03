@@ -1,0 +1,6 @@
+# Extra packages needed only to run notebooks/Fraud_Detection.ipynb (EDA).
+-r requirements.txt
+seaborn>=0.13,<1
+scipy>=1.11,<2
+jupyter
+notebook

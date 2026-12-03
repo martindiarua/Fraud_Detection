@@ -1,0 +1,18 @@
+.git
+.github
+.gitignore
+.pytest_cache
+.ruff_cache
+__pycache__
+*.pyc
+
+# Not needed to serve predictions
+data
+notebooks
+reports
+tests
+README.md
+main.py
+requirements-dev.txt
+requirements-notebook.txt
+requirements-tested.txt

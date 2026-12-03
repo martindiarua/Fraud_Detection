@@ -1,0 +1,14 @@
+.ipynb_checkpoints/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.vscode/
+*.pyc
+
+# Raw data is too large for GitHub; download it separately (see README)
+data/raw/*
+!data/raw/.gitkeep
+
+# Trained models are build artifacts: regenerate with `python main.py train`
+models/*
+!models/.gitkeep
