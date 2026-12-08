@@ -23,6 +23,12 @@ def client(use_trained_models):
     api._artifacts.cache_clear()
 
 
+def test_root_redirects_to_docs(client):
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code in (302, 307)
+    assert response.headers["location"] == "/docs"
+
+
 def test_health(client):
     body = client.get("/health").json()
     assert body["status"] == "ok"
@@ -42,6 +48,20 @@ def test_rejects_invalid_input(client):
     assert client.post("/predict", json=[{**VALID, "type": "GIFT"}]).status_code == 422
     assert client.post("/predict", json=[{**VALID, "amount": -5}]).status_code == 422
     assert client.post("/predict", json=[]).status_code == 422
+
+
+def test_api_key_is_enforced_when_configured(client, monkeypatch):
+    monkeypatch.setenv("FRAUD_API_KEY", "s3cret")
+    assert client.get("/health").json()["auth_required"] is True  # health stays open
+    assert client.post("/predict", json=[VALID]).status_code == 401
+    assert client.post("/predict", json=[VALID], headers={"X-API-Key": "wrong"}).status_code == 401
+    assert client.post("/predict", json=[VALID], headers={"X-API-Key": "s3cret"}).status_code == 200
+
+
+def test_api_is_open_without_a_configured_key(client, monkeypatch):
+    monkeypatch.delenv("FRAUD_API_KEY", raising=False)
+    assert client.get("/health").json()["auth_required"] is False
+    assert client.post("/predict", json=[VALID]).status_code == 200
 
 
 def test_missing_model_returns_503(tmp_path, monkeypatch):

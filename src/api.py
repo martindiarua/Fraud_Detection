@@ -2,24 +2,42 @@
 
 Run with:  uvicorn src.api:app --reload
 Requires:  pip install -r requirements-api.txt   (and a trained model: python main.py train)
+
+Authentication: set the FRAUD_API_KEY environment variable and every /predict call must send
+it in the ``X-API-Key`` header. If the variable is not set the API is open (fine for local
+development, not for a public deployment). /health stays open for platform health checks.
 """
 
+import hmac
+import os
 from functools import lru_cache
 from typing import Literal
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Security
+from fastapi.responses import RedirectResponse
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 
 from src.predict import REQUIRED_COLUMNS, load_artifacts
 
-from fastapi.responses import RedirectResponse
+app = FastAPI(title="Bank Transaction Fraud Detection", version="1.1.0")
 
-app = FastAPI(title="Bank Transaction Fraud Detection", version="1.0.0")
+_api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
-@app.get("/", include_in_schema=False)
-def root():
-    return RedirectResponse(url="/docs")
+
+def require_api_key(provided: str | None = Security(_api_key_header)):
+    """Reject requests without the right key when FRAUD_API_KEY is configured."""
+    expected = os.environ.get("FRAUD_API_KEY")
+    if not expected:
+        return
+    if provided is None or not hmac.compare_digest(provided.encode(), expected.encode()):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or missing API key.",
+            headers={"WWW-Authenticate": "ApiKey"},
+        )
+
 
 class Transaction(BaseModel):
     step: int = Field(ge=0, description="Hour of the simulation (1-743 in PaySim)")
@@ -41,16 +59,27 @@ def _artifacts():
     return load_artifacts()
 
 
+@app.get("/", include_in_schema=False)
+def root():
+    """Send visitors of the bare URL to the interactive docs."""
+    return RedirectResponse(url="/docs")
+
+
 @app.get("/health")
 def health():
     try:
         _, threshold, name = _artifacts()
     except FileNotFoundError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    return {"status": "ok", "model": name, "threshold": threshold}
+    return {
+        "status": "ok",
+        "model": name,
+        "threshold": threshold,
+        "auth_required": bool(os.environ.get("FRAUD_API_KEY")),
+    }
 
 
-@app.post("/predict", response_model=list[Prediction])
+@app.post("/predict", response_model=list[Prediction], dependencies=[Depends(require_api_key)])
 def predict_transactions(transactions: list[Transaction]):
     if not transactions:
         raise HTTPException(status_code=422, detail="Send at least one transaction.")
