@@ -152,7 +152,7 @@ A successful request returns an array containing the prediction for each submitt
 ```
 *NB:* The values are for illustrative purposes only.
 
-Refer to `report/Fraud_Detection_Report.pdf` for parameter definition.
+Refer to `report/docs/DATA_DOCUMENTAION.md` for parameter definition.
 ### Error Response
 | HTTP Status| Description|
 |---|---|
