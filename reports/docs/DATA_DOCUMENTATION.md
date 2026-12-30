@@ -38,7 +38,7 @@ Metrics are copied from committed project files. The models were not retrained f
 | `isFraud` | 0 / 1 | Fraud label | Target |
 | `isFlaggedFraud` | 0 / 1 | Simulator's rule-based flag | No |
 
-### 1.2 Exploratory findings
+### 1.2 Exploratory Findings
 
 These come from the notebook's random sample of 300,000 rows, not the full dataset.
 
@@ -53,7 +53,7 @@ These come from the notebook's random sample of 300,000 rows, not the full datas
 
 - No duplicate rows and no missing values.
 - Amounts are heavily skewed: median about 75,526, maximum about 53.7 million.
-- `type` is significantly associated with fraud (chi-square, p ≈ 1.6e-255).
+- `type` is significantly associated with fraud (*chi-square*, p ≈ 1.6e-255).
 
 ## 2. Feature engineering
 
@@ -78,7 +78,7 @@ These come from the notebook's random sample of 300,000 rows, not the full datas
 | Validation | 763,515 | 986 | Select thresholds and best model |
 | Test | 1,272,524 | 1,643 | Final evaluation |
 
-Test figures are recorded in `metrics.json`. Train and validation figures are derived from the split code and dataset totals (8,213 frauds).
+Test figures are recorded in `reports/latest_run/metrics.json`. Train and validation figures are derived from the split and dataset totals (8,213 frauds).
 
 The run used a stratified random split with seed 42. Validation and test keep the natural fraud rate.
 
@@ -88,7 +88,7 @@ The run used a stratified random split with seed 42. Validation and test keep th
 |---|---|
 | Imbalance handling | `class_weight="balanced"` (no SMOTE) |
 | Search | Randomised search, up to 6 candidates per model |
-| Cross-validation | Stratified 3-fold |
+| Cross-validation (CV) | Stratified 3-fold |
 | Scoring | Average precision |
 | Tuning sample | 100,000 rows, then refit on the full training set |
 | Threshold rule | Maximise F1 on validation |
@@ -97,7 +97,7 @@ The run used a stratified random split with seed 42. Validation and test keep th
 
 ### 5.1 Hyperparameters and selection
 
-| Model | Best parameters | CV AP | Validation AP | Threshold |
+| Model | Best parameters | CV Average Precision | Validation Average Precision | Threshold |
 |---|---|---|---|---|
 | Logistic Regression | `C=10` | 0.9975 | 0.9993 | 0.985556 |
 | **Random Forest (selected)** | `n_estimators=150`, `max_depth=12`, `min_samples_leaf=3` | 0.9985 | 1.0000 | 0.943195 |
@@ -148,14 +148,14 @@ Importance measures differ between models, so compare rankings only within a mod
 | Logistic Regression | `C=10`, `solver=lbfgs` | 0.033 | 0.02 | 0.95 | 0.03 | 0.127 | 0.9837 |
 | Random Forest | `n_estimators=100`, `max_depth=20`, `min_samples_split=2` | 0.410 | 0.28 | 0.74 | 0.41 | 0.702 | 0.9899 |
 
-The baseline and production runs use different samples and test sets, so the comparison is indicative only. The original PDF report mentions 5-fold cross-validation, while the notebook code uses 3 folds.
+The baseline and production runs use different samples and test sets, so the comparison is indicative only.
 
 ## 7. Limitations and risks
 
-- **Possible simulator artefacts.** Published copies of the PaySim description note that fraudulent transactions are cancelled and advise against all four balance columns, including the two used here. Near-perfect scores should be treated with caution until tested without balance-derived features.
+- **Possible simulator artefacts.** Published copies of the PaySim description note that fraudulent transactions are cancelled and advise against all four balance columns, including the two used in this project. Near-perfect scores should be treated with caution until tested without balance-derived features.
 - **Synthetic data.** Results do not establish performance on real transactions.
 - **Random split.** The committed results do not test performance on future transactions.
-- **Uncalibrated scores.** Class weighting distorts probabilities; the very high thresholds reflect this.
+- **Uncalibrated scores.** Class weighting distorts probabilities; evident of the very high thresholds.
 - **No customer context.** There is no history, device, location or velocity information.
 - **Fairness.** The data has no demographic attributes, so bias across customer groups has not been assessed.
 
