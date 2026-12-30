@@ -21,8 +21,8 @@ RUN apt-get update \
 WORKDIR /app
 
 # Install dependencies first so this layer is cached when only code changes.
-COPY requirements.txt requirements-api.txt ./
-RUN pip install --no-cache-dir -r requirements-api.txt
+COPY requirements-deploy.txt ./
+RUN pip install --no-cache-dir -r requirements-deploy.txt
 
 COPY src ./src
 COPY models ./models
